@@ -5,6 +5,8 @@ from markitdown import MarkItDown, StreamInfo
 # Robot ships partial type hints for its decorators.
 from robot.api.deco import keyword  # pyright: ignore[reportUnknownVariableType]
 
+from MarkItDownLibrary.acroform import acroform_fields
+from MarkItDownLibrary.fields import field_value
 from MarkItDownLibrary.guard import check_size, checked_file
 from MarkItDownLibrary.tables import Table, blank_sheet_cells, header_and_body, parse_tables, sheet_sections, table_as_dicts
 from MarkItDownLibrary.text import TextOptions, closest_line, excerpt, find_line, search_pattern
@@ -103,6 +105,36 @@ class MarkItDownLibrary:
         return body[row][column_index(header, column)]
 
     @keyword
+    def get_field_value(
+        self, markdown: str, label: str, separator: str = ":", next_line: bool = False,
+    ) -> str:
+        """Returns the value of field ``label`` ('' when blank); a missing label fails."""
+        return field_value(markdown, label, separator, next_line)
+
+    @keyword
+    def field_should_be_blank(self, markdown: str, label: str, separator: str = ":", next_line: bool = False) -> None:
+        """Fails unless field ``label`` is found and blank."""
+        check_blank(label, field_value(markdown, label, separator, next_line))
+
+    @keyword
+    def field_should_be(
+        self, markdown: str, label: str, expected: str, separator: str = ":", next_line: bool = False,
+    ) -> None:
+        """Fails unless field ``label`` has the value ``expected``."""
+        found = field_value(markdown, label, separator, next_line)
+        if found != expected:
+            raise AssertionError(f"Field '{label}' is '{found}', expected '{expected}'")
+
+    @keyword
+    def pdf_field_should_be_blank(self, path: Path | str, label: str) -> None:
+        """Checks a PDF form field when pypdf and an AcroForm are there, else the converted text."""
+        fields = acroform_fields(checked_file(path, self._max_bytes))
+        if fields is not None and label in fields:
+            check_blank(label, fields[label])
+            return
+        self.field_should_be_blank(self.convert_file_to_markdown(path), label)
+
+    @keyword
     def get_sheet_names(self, path: Path | str) -> list[str]:
         """Returns the sheet names of an XLSX file in workbook order."""
         return list(sheet_sections(self.convert_file_to_markdown(path)))
@@ -115,6 +147,11 @@ class MarkItDownLibrary:
             raise AssertionError(f"Sheet '{sheet}' not found, sheets are {list(sections)}")
         tables = parse_tables(sections[sheet])
         return blank_sheet_cells(table_as_dicts(tables[0])) if tables else []
+
+
+def check_blank(label: str, found: str) -> None:
+    if found:
+        raise AssertionError(f"Field '{label}' is not blank, found '{found}'")
 
 
 def pick_table(tables: list[Table], index: int, header: str | None) -> Table:

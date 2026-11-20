@@ -13,6 +13,10 @@ from pathlib import Path
 from openpyxl import Workbook
 from pptx import Presentation
 from pptx.util import Inches
+from pypdf import PdfWriter
+from pypdf.generic import (
+    ArrayObject, DecodedStreamObject, DictionaryObject, NameObject, NumberObject, TextStringObject,
+)
 
 FIXTURES = Path(__file__).resolve().parent.parent / "atest" / "fixtures"
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
@@ -132,12 +136,51 @@ def make_pptx(target: Path) -> None:
     pin_zip_times(target)
 
 
+def pdf_with_text(text: str) -> PdfWriter:
+    """A one-page PDF with one line of Helvetica text, as a contract would print it."""
+    writer = PdfWriter()
+    page = writer.add_blank_page(300, 200)
+    font = DictionaryObject({
+        NameObject("/Type"): NameObject("/Font"), NameObject("/Subtype"): NameObject("/Type1"),
+        NameObject("/BaseFont"): NameObject("/Helvetica"),
+    })
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): writer._add_object(font)})}  # pyright: ignore[reportPrivateUsage]
+    )
+    stream = DecodedStreamObject()
+    stream.set_data(f"BT /F1 12 Tf 20 150 Td ({text}) Tj ET".encode("ascii"))
+    page[NameObject("/Contents")] = writer._add_object(stream)  # pyright: ignore[reportPrivateUsage]
+    return writer
+
+
+def add_form_field(writer: PdfWriter, name: str, value: str) -> None:
+    field = DictionaryObject({
+        NameObject("/Type"): NameObject("/Annot"), NameObject("/Subtype"): NameObject("/Widget"),
+        NameObject("/FT"): NameObject("/Tx"), NameObject("/T"): TextStringObject(name),
+        NameObject("/V"): TextStringObject(value),
+        NameObject("/Rect"): ArrayObject([NumberObject(n) for n in (120, 140, 280, 160)]),
+    })
+    ref = writer._add_object(field)  # pyright: ignore[reportPrivateUsage]
+    writer.pages[0][NameObject("/Annots")] = ArrayObject([ref])
+    writer._root_object[NameObject("/AcroForm")] = DictionaryObject({NameObject("/Fields"): ArrayObject([ref])})  # pyright: ignore[reportPrivateUsage]
+
+
+def make_pdfs() -> None:
+    """Contract PDFs: text only and with an AcroForm, each blank and filled."""
+    for state, value in (("blank", ""), ("filled", "250")):
+        pdf_with_text(f"Total Amount: {value}").write(FIXTURES / f"contract_text_{state}.pdf")
+        form = pdf_with_text("Total Amount")
+        add_form_field(form, "Total Amount", value)
+        form.write(FIXTURES / f"contract_form_{state}.pdf")
+
+
 def main() -> None:
     FIXTURES.mkdir(parents=True, exist_ok=True)
     (FIXTURES / "page.html").write_text(PAGE_HTML, encoding="utf-8", newline="\n")
     make_docx(FIXTURES / "table.docx")
     make_xlsx(FIXTURES / "invoice.xlsx")
     make_pptx(FIXTURES / "deck.pptx")
+    make_pdfs()
 
 
 if __name__ == "__main__":
