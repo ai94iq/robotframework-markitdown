@@ -46,7 +46,7 @@ testpaths = ["utest"]
 pythonpath = ["src"]
 
 [tool.pyright]
-include = ["src", "utest"]
+include = ["src", "utest", "tools"]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
 venvPath = "."
