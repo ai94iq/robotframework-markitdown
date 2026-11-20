@@ -1,6 +1,6 @@
 # robotframework-markitdown: plan
 
-Status: plan only, no library code yet. Date: 2026-11-15.
+Status: M0 and M1 done 2026-11-20 (vetting, skeleton, convert keywords). Plan date: 2026-11-15.
 
 ## 1. Goal
 
@@ -110,20 +110,72 @@ never the whole document (documents can be large or hold personal data).
 
 ## 5. Dependency vetting
 
-Checked live on PyPI JSON API, 2026-11-15. Not installed.
+Checked live 2026-11-20 (M0). Resolved with `uv pip compile` for Python 3.14
+(markitdown 0.1.9 allows >=3.10,<3.15). Every package below is its latest
+stable on PyPI, not yanked, has no Inactive or Deprecated classifier, and has
+no OSV advisory for the pinned version. Hashes are in `requirements-dev.lock`;
+the venv installs wheels only (`--only-binary :all: --require-hashes`).
 
-| Package | Version | Publisher | License | Install scripts | Advisories | Network |
+Sources: `https://pypi.org/pypi/<name>/json` (latest, yanked, classifiers,
+license) and `https://api.osv.dev/v1/query` (package + version, ecosystem PyPI).
+
+markitdown sdist build files (read before install,
+https://files.pythonhosted.org/packages/f4/e3/035166ffa9b79c432693e3467f15a0208d863a4b74ca0ef7f40dfd9c5dcd/markitdown-0.1.9.tar.gz):
+backend `hatchling.build`, no setup.py, no custom build hooks; sdist holds only
+`src/markitdown`. `[all]` adds Azure, speech and YouTube clients and is not used.
+
+| Package | Pinned | Latest | License | OSV | Role | Verdict |
 |---|---|---|---|---|---|---|
-| markitdown | 0.1.9 (2026-10-21), Python >=3.10,<3.15 | Microsoft (Adam Fourney) | MIT | wheel available; sdist build backend to read in M0 | none found for 0.1.x; old alpha path traversal; MCP `file:` read report (by design) | only via convert_uri, LLM, Azure, YouTube features we do not use |
-| pdfminer-six, pdfplumber | via [pdf] extra (>=20251230, >=0.11.9) | community | MIT | wheels | check in M0 | none |
-| mammoth, lxml | via [docx] | community | BSD-2 / BSD-3 | wheels | check in M0 | none |
-| openpyxl, pandas | via [xlsx] | community | MIT / BSD-3 | wheels | check in M0 | none |
-| python-pptx | via [pptx] | community | MIT | wheels | check in M0 | none |
-| magika | base, >=0.6.1,<2 | Google | Apache-2.0 | wheels with bundled model | check in M0 | none expected; verify |
-| robotframework | latest 7.x, check at M0 | RF Foundation | Apache-2.0 | pure Python | check in M0 | none |
+| beautifulsoup4 | 4.15.0 | 4.15.0 | MIT License | none | transitive | pass |
+| certifi | 2026.10.23 | 2026.10.23 | MPL-2.0 | none | transitive | pass |
+| cffi | 2.1.1 | 2.1.1 | MIT-0 | none | transitive | pass |
+| charset-normalizer | 3.5.2 | 3.5.2 | MIT | none | transitive | pass |
+| click | 8.5.1 | 8.5.1 | BSD-3-Clause | none | transitive | pass |
+| cobble | 0.1.4 | 0.1.4 | -- | none | transitive | pass |
+| colorama | 0.4.6 | 0.4.6 | -- | none | transitive | pass |
+| cryptography | 50.0.2 | 50.0.2 | Apache-2.0 OR BSD-3-Clause | none | transitive | pass |
+| defusedxml | 0.7.1 | 0.7.1 | PSFL | none | transitive | pass |
+| et-xmlfile | 2.0.0 | 2.0.0 | MIT | none | transitive | pass |
+| flatbuffers | 25.12.19 | 25.12.19 | Apache 2.0 | none | transitive | pass |
+| hatchling | 1.33.0 | 1.33.0 | MIT | none | build backend | pass |
+| idna | 3.20 | 3.20 | BSD-3-Clause | none | transitive | pass |
+| iniconfig | 2.3.1 | 2.3.1 | MIT | none | transitive | pass |
+| lxml | 6.1.3 | 6.1.3 | BSD-3-Clause | none | transitive | pass |
+| magika | 1.0.3 | 1.0.3 | Apache-2.0 | none | transitive | pass |
+| mammoth | 1.13.0 | 1.13.0 | BSD-2-Clause | none | transitive | pass |
+| markdownify | 1.2.4 | 1.2.4 | -- | none | transitive | pass |
+| markitdown | 0.1.9 | 0.1.9 | MIT | none | direct | pass |
+| nodeenv | 1.12.0 | 1.12.0 | BSD | none | transitive | pass |
+| numpy | 2.5.5 | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib A | none | transitive | pass |
+| onnxruntime | 1.32.0 | 1.32.0 | MIT License | none | transitive | pass |
+| openpyxl | 3.1.5 | 3.1.5 | MIT | none | transitive | pass |
+| packaging | 26.3 | 26.3 | Apache-2.0 OR BSD-2-Clause | none | transitive | pass |
+| pandas | 3.1.1 | 3.1.1 | BSD-3-Clause | none | transitive | pass |
+| pdfminer-six | 20260107 | 20260107 | MIT | none | transitive | pass |
+| pdfplumber | 0.11.10 | 0.11.10 | -- | none | transitive | pass |
+| pillow | 13.0.0 | 13.0.0 | MIT-CMU | none | transitive | pass |
+| pluggy | 1.7.0 | 1.7.0 | MIT | none | transitive | pass |
+| protobuf | 7.36.2 | 7.36.2 | 3-Clause BSD License | none | transitive | pass |
+| pycparser | 3.12 | 3.12 | BSD-3-Clause | none | transitive | pass |
+| pygments | 2.21.0 | 2.21.0 | BSD-2-Clause | none | transitive | pass |
+| pypdf | 7.1.1 | 7.1.1 | BSD-3-Clause | none | optional extra acroform | pass |
+| pypdfium2 | 5.15.2 | 5.15.2 | BSD-3-Clause, Apache-2.0, dependency lic | none | transitive | pass |
+| pyright | 1.1.414 | 1.1.414 | MIT | none | dev | pass |
+| pytest | 9.2.0 | 9.2.0 | MIT | none | dev | pass |
+| python-dateutil | 4.0.0 | 4.0.0 | BSD-3-Clause | none | transitive | pass |
+| python-pptx | 1.0.2 | 1.0.2 | MIT | none | transitive | pass |
+| requests | 2.34.2 | 2.34.2 | Apache-2.0 | none | transitive | pass |
+| robotframework | 7.5.1 | 7.5.1 | Apache License 2.0 | none | direct | pass |
+| soupsieve | 4.1.3 | 4.1.3 | MIT | none | transitive | pass |
+| typing-extensions | 4.16.0 | 4.16.0 | PSF-2.0 | none | transitive | pass |
+| tzdata | 2026.6 | 2026.6 | Apache-2.0 | none | transitive | pass |
+| urllib3 | 2.8.0 | 2.8.0 | MIT | none | transitive | pass |
+| xlsxwriter | 3.3.3 | 3.3.3 | BSD-2-Clause | none | transitive | pass |
 
-M0 completes the per-package advisory check (OSV / GitHub Advisory DB) and
-pins exact versions in `pyproject.toml`.
+Notes: pyright from PyPI is a wrapper that runs Node.js (nodeenv is in the
+lock) and may fetch the pyright npm package on first run; it is a dev tool
+only. magika loads a bundled onnx model; the no-network utest blocks sockets
+during conversion and passes.
 
 ## 6. Similar libraries: build or reuse
 
@@ -175,14 +227,17 @@ library has. Use DocTest beside it when a visual check is needed.
 | M4 | Field keywords incl. Pdf Field Should Be Blank | contract fixtures pass and fail as expected |
 | M5 | Libdoc, README examples, first tag | docs build |
 
-## 10. Open decisions
+## 10. Decisions
 
-- D1 Library name: `MarkItDownLibrary` or `DocumentLibrary`.
-- D2 Field rule: is "label on one line, value on next" on by default?
-- D3 PDF form fields: add an optional AcroForm reader (pypdf) for
-  fillable PDFs, or text only?
-- D4 Formats: ship images (EXIF only) and PPTX in v1, or PDF/DOCX/XLSX/HTML first?
-- D5 Publish to PyPI later, or keep private?
+- D1 Library name: decided `MarkItDownLibrary`.
+- D2 Field rule: decided, "label on one line, value on next" is opt-in
+  (`next_line=True`), off by default (M4).
+- D3 PDF form fields: decided, optional AcroForm reader with pypdf in the
+  `acroform` extra, not a hard dependency.
+- D4 Formats: decided, all formats in section 2 ship in v1 (PDF, DOCX, XLSX,
+  PPTX, HTML, CSV, text, images EXIF only).
+- D5 PyPI: decided, publish later; metadata is kept public-ready. No publish
+  without the owner.
 
 ## 11. Sources
 
