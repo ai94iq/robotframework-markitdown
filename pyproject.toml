@@ -1,0 +1,54 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "robotframework-markitdown"
+dynamic = ["version"]
+description = "Robot Framework library that converts documents to Markdown with MarkItDown, offline, and checks their text"
+readme = "README.md"
+requires-python = ">=3.10,<3.15"
+license = "MIT"
+keywords = ["robotframework", "testing", "markdown", "pdf", "docx", "xlsx", "markitdown"]
+classifiers = [
+  "Development Status :: 2 - Pre-Alpha",
+  "Framework :: Robot Framework",
+  "Framework :: Robot Framework :: Library",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = [
+  "markitdown[pdf,docx,xlsx,pptx]==0.1.9",
+  "robotframework==7.5.1",
+]
+
+[project.optional-dependencies]
+acroform = ["pypdf==7.1.1"]
+
+[dependency-groups]
+dev = ["pytest==9.2.0", "pyright==1.1.414"]
+
+[project.urls]
+Source = "https://github.com/ai94iq/robotframework-markitdown"
+Issues = "https://github.com/ai94iq/robotframework-markitdown/issues"
+
+[tool.hatch.version]
+path = "src/MarkItDownLibrary/version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/MarkItDownLibrary"]
+
+[tool.pytest.ini_options]
+testpaths = ["utest"]
+pythonpath = ["src"]
+
+[tool.pyright]
+include = ["src", "utest"]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv"
+extraPaths = ["src"]
