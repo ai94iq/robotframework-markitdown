@@ -59,6 +59,9 @@ Invoice Sheet Totals
 | Field Should Be | Passes when a labelled field has the expected value. |
 | Field Should Be Blank | Passes when a labelled field is found and empty. |
 | Pdf Field Should Be Blank | Checks a PDF form field, or the text when there is none. |
+| Get Pdf Field Names | Returns the names of a PDF's form fields. |
+| Get Pdf Field Value | Returns one PDF form field's value. |
+| Pdf Field Should Be | Passes when a PDF form field has the expected value. |
 | Get Sheet Names | Returns the XLSX sheet names in workbook order. |
 | Get Sheet As Table | Returns one XLSX sheet as rows keyed by header. |
 | Set Converter Options | Sets the size cap and whether data URIs are kept. |
@@ -69,10 +72,20 @@ Full keyword docs:
 
 ## Offline and limits
 
-- Only local files and bytes are converted. Paths starting with `file:`,
-  `http:`, `https:` or `data:` are refused.
+- Only local files and bytes are converted, through MarkItDown's file and
+  stream entry points. String paths that are URIs (`file:`, `http:`, `https:`,
+  `data:`, or any `scheme://`) and network paths (`\\host\share`, `//host`)
+  are refused; any other path must be an existing regular file.
 - Plugins, LLM and Azure features are off.
-- The default size cap is 50 MB; `Set Converter Options` changes it.
+- The default size cap is 50,000,000 bytes; `Set Converter Options` changes it.
+  Each call replaces both its settings. Office files (`.docx`, `.xlsx`,
+  `.pptx`) that expand past 10 times the cap are refused. Other limits come
+  from MarkItDown.
+- Any other format that MarkItDown's built-in converters read also converts,
+  such as `.csv`, `.txt` and `.zip`; the `Get Sheet` keywords accept only
+  `.xlsx` and `.xls`. A cap above MarkItDown's own 128 MiB PDF input limit
+  raises that limit too. XLSX cells that pandas writes as `NaN` or `12.0` are
+  cleaned only by the `Get Sheet` keywords, not by the field keywords.
 - Embedded data URIs are dropped unless `keep_data_uris` is set.
 - A PDF over a character limit fails with a resource limit error. Defaults:
   100,000 characters a page, 2,000,000 in total, 10,000,000 in the output.
@@ -81,8 +94,9 @@ Full keyword docs:
   `EXIFTOOL_PATH`; otherwise they convert to an empty string.
 - For `.pdf`, `.docx`, `.xlsx` and `.pptx` the library trusts the file
   extension and skips MarkItDown's content sniffing. A file with a wrong
-  extension for these formats is not re-identified. This swaps a private
-  MarkItDown attribute, so recheck it on each MarkItDown upgrade.
+  extension for these formats fails with a message that it is not a PDF or
+  not an Office file. This swaps a private MarkItDown attribute, so recheck it
+  on each MarkItDown upgrade.
 
 ## Field lookup
 
@@ -96,13 +110,29 @@ this order:
    next non-empty line, or blank if that line ends with the separator or the
    label is last.
 
-`occurrence` picks the nth match (from 1) when a label repeats; past the last
-match it fails and names the count. A label that is not found fails and shows
+With `next_line=True`, `Label:` with nothing after it on its line also takes
+the next non-empty line, unless that line ends with the separator.
+Labels match exactly, including case, unless `ignore_case=True`. An empty
+`separator` is refused. A value that ends with the separator reads as another
+label in `next_line` mode. Failure messages cut long values at 120 characters.
+
+`occurrence` picks the nth match (from 1) when a label repeats, on
+`Get Field Value`, `Field Should Be` and `Field Should Be Blank`; matches are
+counted within the first lookup step that finds any. Past the last match it
+fails and names the count. A label that is not found fails and shows
 the closest lines.
 
+`Get Pdf Field Names`, `Get Pdf Field Value` and `Pdf Field Should Be` read the
+form directly and need the `acroform` extra; a missing extra or a PDF without a
+form fails with a message that says so.
+
 `Pdf Field Should Be Blank` first looks for an AcroForm field with that name
-(needs pypdf). If found, its value is checked. Otherwise, or without pypdf, the
-check runs on the converted text with the rules above.
+(needs pypdf): the qualified name (`form1.Total`) or the leaf name when one
+field has it. A checkbox or radio that is off, a missing value and a value of
+spaces read as blank. If no field matches, or without pypdf, the check runs on
+the converted text with the rules above and a warning says so; a text layer
+can read blank where the form holds a value. An encrypted or unreadable PDF
+fails with a `ValueError` naming the file.
 
 ## Measurements
 
@@ -128,13 +158,14 @@ sample, and the forms have no known values beyond the one the test wrote.
 ## Development
 
 ```sh
-uv pip install -e .[acroform]
+uv pip install -e ".[acroform]" --group dev
 python -m pytest
 robot atest
 pyright
 python -m robot.libdoc MarkItDownLibrary docs/MarkItDownLibrary.html
 ```
 
+The release workflow runs the tests on Python 3.10 to 3.14 before it publishes.
 `pytest` runs `utest/`, `robot atest` runs `atest/`, `pyright` checks `src`,
 `utest` and `tools` in strict mode, and the last command rebuilds `docs/`.
 

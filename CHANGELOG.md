@@ -3,6 +3,39 @@
 All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.3.0 - 2026-12-06
+
+### Changed
+
+- `Field Should Be Blank` and `Field Should Be` take `occurrence`. All three
+  field keywords take `ignore_case`; an empty `separator` is refused.
+- Failure messages cut long found values at 120 characters.
+- Table parsing is cached per document and about 3 times faster uncached; a
+  repeated `Get Table Cell` on a 437 KB table went from 54 ms to 0.05 ms.
+- A size cap above 128 MiB lifts MarkItDown's PDF input limit too.
+- `Get Sheet Names` and `Get Sheet As Table` accept only `.xlsx` and `.xls`.
+- Python 3.10 to 3.13 classifiers, and a test run on Python 3.10 to 3.14 in the
+  release workflow before publishing.
+
+### Added
+
+- `Get Pdf Field Names`, `Get Pdf Field Value` and `Pdf Field Should Be`.
+- With `next_line=True`, a `Label:` line with nothing after it takes the next
+  non-empty line, so a value on the following line no longer reads as blank.
+- `Pdf Field Should Be Blank` reads a checkbox that is off, a missing value and
+  a value of spaces as blank, finds nested fields by qualified or leaf name,
+  and warns when it falls back to the converted text. Encrypted or unreadable
+  PDFs fail with a `ValueError`.
+- Network paths, any `scheme://` string and Office files that expand past 10
+  times the size cap are refused. A `.pdf`, `.docx`, `.xlsx` or `.pptx` whose
+  bytes are not that format fails with a clear message.
+- A table with repeated column names keeps every column, as `Name`, `Name_2`.
+- `Convert Bytes To Markdown` trims and lower-cases the extension and refuses an
+  empty one. The sniffing switch is per conversion context and fails with a
+  clear message if MarkItDown drops its detector.
+- The README dev setup installs the dev group, and README and the site state the
+  URI, size and field rules.
+
 ## 0.2.2 - 2026-12-06
 
 ### Changed

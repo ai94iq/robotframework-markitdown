@@ -201,8 +201,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4p
     </div>
 
     <section id="keywords">
-      <h2>Sixteen keywords. <mark class="hl">One import.</mark></h2>
-      <p class="sub">Import <code>MarkItDownLibrary</code> in a suite. The list below is the libdoc keyword list of version 0.2.0.</p>
+      <h2>Nineteen keywords. <mark class="hl">One import.</mark></h2>
+      <p class="sub">Import <code>MarkItDownLibrary</code> in a suite. The list below is the libdoc keyword list of the current release.</p>
       <div class="table-wrap"><table class="kw">
         <thead><tr><th>Keyword</th><th>What it does</th></tr></thead>
         <tbody>
@@ -227,9 +227,12 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4p
           <tr><td><code>Get Sheet As Table</code></td><td>Returns one XLSX sheet as rows keyed by header.</td></tr>
           <tr class="grp"><td colspan="2">Settings</td></tr>
           <tr><td><code>Set Converter Options</code></td><td>Sets the size cap and whether data URIs are kept.</td></tr>
+          <tr><td><code>Get Pdf Field Names</code></td><td>Returns the names of a PDF's form fields.</td></tr>
+          <tr><td><code>Get Pdf Field Value</code></td><td>Returns one PDF form field's value.</td></tr>
+          <tr><td><code>Pdf Field Should Be</code></td><td>Passes when a PDF form field has the expected value.</td></tr>
           <tr><td><code>Set Pdf Limits</code></td><td>Sets the PDF character limits that MarkItDown enforces.</td></tr>
         </tbody></table></div>
-      <p class="docs-link">Arguments and examples: <a href="https://github.com/ai94iq/robotframework-markitdown/blob/main/docs/MarkItDownLibrary.html">MarkItDownLibrary.html</a>, the libdoc keyword docs in the repo.</p>
+      <p class="docs-link">Keyword arguments and rules: the <a href="https://github.com/ai94iq/robotframework-markitdown#readme">README</a>, and <a href="https://github.com/ai94iq/robotframework-markitdown/blob/main/docs/MarkItDownLibrary.html">MarkItDownLibrary.html</a>, the libdoc keyword docs in the repo.</p>
     </section>
 
     <section id="offline">
@@ -237,13 +240,13 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4p
       <p class="sub">The library converts local files and bytes only. These are the defaults.</p>
       <div class="cols">
         <div><h3>Offline guard</h3><ul>
-          <li>A path that starts with <code>file:</code>, <code>http:</code>, <code>https:</code> or <code>data:</code> is refused.</li>
+          <li>A string path that is a URI (<code>file:</code>, <code>http:</code>, <code>https:</code>, <code>data:</code> or any <code>scheme://</code>) or a network path is refused.</li>
           <li>Plugins, LLM and Azure features are off.</li>
           <li>Only the built-in converters run.</li>
         </ul></div>
         <div><h3>Size cap</h3><ul>
-          <li>Each document is checked before conversion. The default cap is 50 MB.</li>
-          <li><code>Set Converter Options</code> changes it.</li>
+          <li>Each document is checked before conversion. The default cap is 50,000,000 bytes, and Office files that expand past 10 times it are refused.</li>
+          <li><code>Set Converter Options</code> changes it; each call replaces both its settings.</li>
           <li>Embedded data URIs are dropped unless <code>keep_data_uris</code> is set.</li>
         </ul></div>
         <div><h3>PDF limits</h3><ul>
@@ -262,11 +265,11 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4p
         <div><h3>Lookup order</h3><ol>
           <li>A table row whose first cell is the label. The value is the second cell.</li>
           <li>A line that starts with the label and the separator (<code>:</code> by default). The value is the text after it.</li>
-          <li>Only with <code>next_line=True</code>: a line that is the label alone. The value is the next non-empty line.</li>
+          <li>Only with <code>next_line=True</code>: a line that is the label alone. The value is the next non-empty line, or blank if that line ends with the separator or the label is last. A <code>Label:</code> line with nothing after it also takes the next line.</li>
         </ol></div>
         <div><h3>When it fails</h3><p>A label that is not found fails the test and shows the closest lines. A label that is found with no value returns an empty string.</p>
-          <p>When a label repeats, <code>occurrence</code> picks the nth match, from 1. An <code>occurrence</code> past the last match fails and names the count.</p></div>
-        <div><h3>AcroForm extra</h3><p><code>Pdf Field Should Be Blank</code> first looks for an AcroForm field with that name, when pypdf is installed. If the field is there, its value is checked. Otherwise the check runs on the converted text.</p>
+          <p>When a label repeats, <code>occurrence</code> picks the nth match, from 1, on <code>Get Field Value</code>, <code>Field Should Be</code> and <code>Field Should Be Blank</code>. An <code>occurrence</code> past the last match fails and names the count.</p></div>
+        <div><h3>AcroForm extra</h3><p><code>Pdf Field Should Be Blank</code> first looks for an AcroForm field with that name, when pypdf is installed. If the field is there, its value is checked; an unticked checkbox reads as blank. Otherwise the check runs on the converted text and a warning says so.</p>
           <p>The <code>acroform</code> extra adds pypdf.</p></div>
       </div>
     </section>
@@ -300,7 +303,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4p
           <h3>Import</h3>
           <pre>*** Settings ***
 Library    MarkItDownLibrary</pre>
-          <p>Needs Python 3.10 to 3.14. pip installs Robot Framework 7.5.1 and MarkItDown 0.1.10. Every keyword and rule is in the <a href="https://github.com/ai94iq/robotframework-markitdown#readme">README</a>. The list of changes is in the <a href="https://github.com/ai94iq/robotframework-markitdown/blob/main/CHANGELOG.md">changelog</a>.</p>
+          <p>Needs Python 3.10 to 3.14. pip installs Robot Framework 7.5.1 and MarkItDown 0.1.10. Every rule is in the <a href="https://github.com/ai94iq/robotframework-markitdown#readme">README</a>. The list of changes is in the <a href="https://github.com/ai94iq/robotframework-markitdown/blob/main/CHANGELOG.md">changelog</a>.</p>
         </div>
       </div>
     </section>
