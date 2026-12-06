@@ -55,3 +55,8 @@ def test_pdf_field_blank_acroform(lib: MarkItDownLibrary, tmp_path: Path) -> Non
     lib.pdf_field_should_be_blank(form_pdf(tmp_path / "blank.pdf", ""), "Total Amount")
     with pytest.raises(AssertionError, match="not blank"):
         lib.pdf_field_should_be_blank(form_pdf(tmp_path / "filled.pdf", "250"), "Total Amount")
+
+
+def test_get_field_value_occurrence(lib: MarkItDownLibrary) -> None:
+    """The keyword passes the occurrence on."""
+    assert lib.get_field_value("Fee: 5\nFee: 7\n", "Fee", occurrence=2) == "7"
