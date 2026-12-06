@@ -1,7 +1,7 @@
 from io import BytesIO
 from pathlib import Path
 
-from markitdown import MarkItDown, StreamInfo
+from markitdown import MarkItDown, PdfLimits, StreamInfo
 # Robot ships partial type hints for its decorators.
 from robot.api.deco import keyword  # pyright: ignore[reportUnknownVariableType]
 
@@ -29,6 +29,7 @@ class MarkItDownLibrary:
     def __init__(self) -> None:
         self._keep_data_uris = False
         self._max_bytes = DEFAULT_MAX_BYTES
+        self._pdf_limits = PdfLimits()
         # Plugins are third-party code, so only the built-in converters run.
         self._engine = MarkItDown(enable_plugins=False)
 
@@ -37,7 +38,8 @@ class MarkItDownLibrary:
         """Converts the local file ``path`` to Markdown and returns it."""
         source = checked_file(path, self._max_bytes)
         result = self._engine.convert_local(
-            source, stream_info=StreamInfo(charset=encoding), keep_data_uris=self._keep_data_uris
+            source, stream_info=StreamInfo(charset=encoding), keep_data_uris=self._keep_data_uris,
+            pdf_limits=self._pdf_limits,
         )
         return result.markdown
 
@@ -46,7 +48,9 @@ class MarkItDownLibrary:
         """Converts ``data`` to Markdown, using ``extension`` (for example ``.pdf``) as the format hint."""
         check_size(len(data), self._max_bytes)
         hint = StreamInfo(extension="." + extension.lstrip("."), charset=encoding)
-        result = self._engine.convert_stream(BytesIO(data), stream_info=hint, keep_data_uris=self._keep_data_uris)
+        result = self._engine.convert_stream(
+            BytesIO(data), stream_info=hint, keep_data_uris=self._keep_data_uris, pdf_limits=self._pdf_limits
+        )
         return result.markdown
 
     @keyword
@@ -56,6 +60,21 @@ class MarkItDownLibrary:
             raise ValueError(f"max_bytes must be positive, got {max_bytes}")
         self._keep_data_uris = keep_data_uris
         self._max_bytes = max_bytes
+
+    @keyword
+    def set_pdf_limits(
+        self, max_chars_per_page: int = 100_000, max_total_chars: int = 2_000_000, max_output_chars: int = 10_000_000,
+    ) -> None:
+        """Sets the PDF character limits; a PDF over a limit fails with a resource limit error.
+
+        Each call replaces all three limits, so a call with no arguments restores the defaults.
+        """
+        self._pdf_limits = PdfLimits(
+            max_input_bytes=self._pdf_limits.max_input_bytes,
+            max_chars_per_page=max_chars_per_page,
+            max_total_chars=max_total_chars,
+            max_output_chars=max_output_chars,
+        )
 
     @keyword
     def markdown_should_contain(
@@ -106,10 +125,13 @@ class MarkItDownLibrary:
 
     @keyword
     def get_field_value(
-        self, markdown: str, label: str, separator: str = ":", next_line: bool = False,
+        self, markdown: str, label: str, separator: str = ":", next_line: bool = False, occurrence: int = 1,
     ) -> str:
-        """Returns the value of field ``label`` ('' when blank); a missing label fails."""
-        return field_value(markdown, label, separator, next_line)
+        """Returns the value of field ``label`` ('' when blank); a missing label fails.
+
+        ``occurrence`` picks the nth match when the label repeats, counting from 1.
+        """
+        return field_value(markdown, label, separator, next_line, occurrence)
 
     @keyword
     def field_should_be_blank(self, markdown: str, label: str, separator: str = ":", next_line: bool = False) -> None:

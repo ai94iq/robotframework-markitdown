@@ -34,3 +34,20 @@ Missing Field Fails
     ${markdown}    Convert File To Markdown    ${FIXTURES}${/}contract_text_blank.pdf
     Run Keyword And Expect Error    Field 'Grand Total' not found.*
     ...    Get Field Value    ${markdown}    Grand Total
+
+PDF Over Character Limit Fails
+    [Documentation]    A PDF over the total character limit is refused until the limits are reset.
+    [Teardown]    Set Pdf Limits
+    Set Pdf Limits    max_total_chars=5
+    Run Keyword And Expect Error    *total character limit*
+    ...    Convert File To Markdown    ${FIXTURES}${/}contract_text_filled.pdf
+    Set Pdf Limits
+    ${markdown}    Convert File To Markdown    ${FIXTURES}${/}contract_text_filled.pdf
+    Markdown Should Contain    ${markdown}    Total Amount
+
+Repeated Field Picks Occurrence
+    [Documentation]    Get Field Value returns the nth match of a repeated label.
+    ${value}    Get Field Value    Fee: 5${\n}Fee: 7    Fee    occurrence=2
+    Should Be Equal    ${value}    7
+    Run Keyword And Expect Error    Field 'Fee' occurrence 3 not found, 2 found
+    ...    Get Field Value    Fee: 5${\n}Fee: 7    Fee    occurrence=3

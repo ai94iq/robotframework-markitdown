@@ -3,6 +3,8 @@ from pathlib import Path
 
 import pytest
 
+from markitdown import ResourceLimitExceeded
+
 from MarkItDownLibrary import MarkItDownLibrary
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -78,3 +80,39 @@ def test_converts_bytes_offline(lib: MarkItDownLibrary) -> None:
 def test_keeps_data_uris_when_asked(lib: MarkItDownLibrary) -> None:
     lib.set_converter_options(keep_data_uris=True)
     assert "data:image/png;base64,iVBORw0KGgo" in lib.convert_file_to_markdown(PAGE)
+
+
+CONTRACT_PDF = Path(__file__).parent.parent / "atest" / "fixtures" / "contract_text_filled.pdf"
+
+
+def test_pdf_limit_stops_conversion(lib: MarkItDownLibrary) -> None:
+    """A PDF over the total character limit is refused."""
+    lib.set_pdf_limits(max_total_chars=5)
+    with pytest.raises(ResourceLimitExceeded, match="total character limit"):
+        lib.convert_file_to_markdown(CONTRACT_PDF)
+
+
+def test_pdf_limit_applies_to_bytes(lib: MarkItDownLibrary) -> None:
+    """The same limit holds for in-memory PDFs."""
+    lib.set_pdf_limits(max_output_chars=5)
+    with pytest.raises(ResourceLimitExceeded, match="output character limit"):
+        lib.convert_bytes_to_markdown(CONTRACT_PDF.read_bytes(), ".pdf")
+
+
+def test_default_pdf_limits_convert(lib: MarkItDownLibrary) -> None:
+    """The defaults leave a normal PDF readable."""
+    assert "Total Amount" in lib.convert_file_to_markdown(CONTRACT_PDF)
+
+
+def test_pdf_limits_reset_by_new_call(lib: MarkItDownLibrary) -> None:
+    """Calling the keyword again with defaults lifts an earlier limit."""
+    lib.set_pdf_limits(max_total_chars=5)
+    lib.set_pdf_limits()
+    assert "Total Amount" in lib.convert_file_to_markdown(CONTRACT_PDF)
+
+
+@pytest.mark.parametrize("name", ["max_chars_per_page", "max_total_chars", "max_output_chars"])
+def test_pdf_limit_must_be_positive(lib: MarkItDownLibrary, name: str) -> None:
+    """A zero limit names the option."""
+    with pytest.raises(ValueError, match=name):
+        lib.set_pdf_limits(**{name: 0})
