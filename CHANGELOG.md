@@ -3,6 +3,21 @@
 All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.2.1 - 2026-12-06
+
+### Changed
+
+- Conversion of `.pdf`, `.docx`, `.xlsx` and `.pptx` files trusts the file
+  extension and skips MarkItDown's content sniffing. Small PDFs convert in
+  about 2 ms instead of about 7 ms. A file with a wrong extension for these
+  formats is no longer re-identified. This swaps a private MarkItDown
+  attribute, so recheck it on each MarkItDown upgrade.
+
+### Added
+
+- README sections "Why use it" and "Measurements", and the project site in
+  `docs/`.
+
 ## 0.2.0 - 2026-12-06
 
 ### Added
