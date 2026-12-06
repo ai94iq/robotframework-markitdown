@@ -18,6 +18,8 @@ The package is not on PyPI yet. Install it from GitHub, as shown below.
 - [Offline and size limits](#offline-and-size-limits)
 - [Field lookup](#field-lookup)
 - [PDF form fields](#pdf-form-fields)
+- [Why use it](#why-use-it)
+- [Measurements](#measurements)
 - [Development](#development)
 - [License](#license)
 
@@ -129,6 +131,48 @@ that is found with no value returns `""`.
 when pypdf is installed. If the field is there, its value is checked. Otherwise
 the check runs on the converted text, with the field lookup rules above. Without
 pypdf, the text check always runs.
+
+## Why use it
+
+- One import gives a test the file reading and the checks: convert a PDF,
+  DOCX, XLSX, PPTX or HTML file, then check text, tables and labelled fields.
+- `Pdf Field Should Be Blank` reads the AcroForm field value first. A plain
+  text read of a filled form can miss that value (see the measurements).
+- `Get Sheet As Table` returns an XLSX sheet as rows keyed by header.
+- Failures show the closest lines, so a missing label is easy to find.
+- Local files and bytes only; no network, plugin, LLM or Azure call.
+
+## Measurements
+
+Each number comes from a run on 2026-12-06 (Windows, Python 3.13, MarkItDown
+0.1.10, pypdf 7.2.0). "Plain read" is pypdf `extract_text` over all pages.
+Median of 30 runs per fixture; 3 for the two IRS forms.
+
+| Check | Plain read | This library |
+|---|---|---|
+| Blank or filled, 4 fixtures in `atest/fixtures` | 3 of 4 | 4 of 4 |
+| `contract_form_filled.pdf` (field value 250) | reads blank | reads filled |
+| Conversion time, one-line fixtures | 0.52-0.53 ms | 2.11-2.20 ms |
+| Conversion time, IRS W-9 (6 pages) | 55 ms | 2861 ms (4327 ms before the extension shortcut) |
+| Conversion time, IRS W-4 (5 pages) | 148 ms | 6912 ms (7942 ms before) |
+
+What this supports: on a form whose value lives in a field, the plain read
+says blank and the library reads the value.
+
+What it does not show:
+
+- No size win. On the one-line fixtures the Markdown is 1 to 2 characters
+  longer than the plain text.
+- No speed win. The library is about 4 times slower per small file and much
+  slower on larger forms. Tokens and model calls were not measured, and the two forms have no
+  known field values beyond the ones the test wrote.
+- Four fixtures and two public forms are a small sample.
+
+For `.pdf`, `.docx`, `.xlsx` and `.pptx` files the library trusts the file
+extension and skips MarkItDown's content sniffing. A file with a wrong
+extension for these formats is not re-identified. Other extensions are still
+sniffed. This relies on a private MarkItDown attribute, so it is re-checked on
+each MarkItDown upgrade.
 
 ## Development
 
