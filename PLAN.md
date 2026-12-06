@@ -1,6 +1,7 @@
 # robotframework-markitdown: plan
 
-Status: M0 and M1 done 2026-11-20 (vetting, skeleton, convert keywords). Plan date: 2026-11-15.
+Status: M0 to M5 done 2026-11-20; 0.2.0 on markitdown 0.1.10 prepared 2026-12-06,
+not yet published. Plan date: 2026-11-15.
 
 ## 1. Goal
 
@@ -30,8 +31,6 @@ Non-goals:
   Understanding, audio or YouTube transcription.
 - Fetching URLs (`convert_uri` / `convert_url`). Tests download the file with
   their own HTTP or Browser keywords first.
-- PDF form (AcroForm) widget values. Text flattened by pdfminer is checked
-  instead; see open decision D3.
 - Editing or creating documents.
 
 ## 3. Keywords (proposed)
@@ -57,6 +56,9 @@ Libdoc shows types.
 | Get Sheet Names | `path: Path` | `list[str]` (from the `## Sheet` headings MarkItDown emits for XLSX) |
 | Get Sheet As Table | `path: Path, sheet: str` | `list[dict[str, str]]` |
 | Set Converter Options | `keep_data_uris: bool = False, max_bytes: int = 50_000_000` | -- |
+| Set Pdf Limits | `max_chars_per_page: int = 100_000, max_total_chars: int = 2_000_000, max_output_chars: int = 10_000_000` | -- (MarkItDown 0.1.10 PDF budgets) |
+
+Get Field Value `occurrence` picks the nth match of a repeated label.
 
 Get Field Value search order: a table row whose first cell is the label
 (value = next cell), then a line `Label<sep> value`, then a line `Label`
@@ -110,8 +112,8 @@ never the whole document (documents can be large or hold personal data).
 
 ## 5. Dependency vetting
 
-Checked live 2026-11-20 (M0). Resolved with `uv pip compile` for Python 3.14
-(markitdown 0.1.9 allows >=3.10,<3.15). Every package below is its latest
+Checked live 2026-11-20 (M0) and again 2026-12-06 for markitdown 0.1.10. Resolved with
+`uv pip compile` for Python 3.14 (markitdown 0.1.10 allows >=3.10,<3.15). Every package below is its latest
 stable on PyPI, not yanked, has no Inactive or Deprecated classifier, and has
 no OSV advisory for the pinned version. Hashes are in `requirements-dev.lock`;
 the venv installs wheels only (`--only-binary :all: --require-hashes`).
@@ -120,45 +122,46 @@ Sources: `https://pypi.org/pypi/<name>/json` (latest, yanked, classifiers,
 license) and `https://api.osv.dev/v1/query` (package + version, ecosystem PyPI).
 
 markitdown sdist build files (read before install,
-https://files.pythonhosted.org/packages/f4/e3/035166ffa9b79c432693e3467f15a0208d863a4b74ca0ef7f40dfd9c5dcd/markitdown-0.1.9.tar.gz):
+https://files.pythonhosted.org/packages/f4/e3/035166ffa9b79c432693e3467f15a0208d863a4b74ca0ef7f40dfd9c5dcd/markitdown-0.1.9.tar.gz,
+same files in 0.1.10):
 backend `hatchling.build`, no setup.py, no custom build hooks; sdist holds only
 `src/markitdown`. `[all]` adds Azure, speech and YouTube clients and is not used.
 
 | Package | Pinned | Latest | License | OSV | Role | Verdict |
 |---|---|---|---|---|---|---|
 | beautifulsoup4 | 4.15.0 | 4.15.0 | MIT License | none | transitive | pass |
-| certifi | 2026.10.23 | 2026.10.23 | MPL-2.0 | none | transitive | pass |
+| certifi | 2026.11.20 | 2026.11.20 | MPL-2.0 | none | transitive | pass |
 | cffi | 2.1.1 | 2.1.1 | MIT-0 | none | transitive | pass |
-| charset-normalizer | 3.5.2 | 3.5.2 | MIT | none | transitive | pass |
+| charset-normalizer | 3.5.3 | 3.5.3 | MIT | none | transitive | pass |
 | click | 8.5.1 | 8.5.1 | BSD-3-Clause | none | transitive | pass |
 | cobble | 0.1.4 | 0.1.4 | -- | none | transitive | pass |
 | colorama | 0.4.6 | 0.4.6 | -- | none | transitive | pass |
-| cryptography | 50.0.2 | 50.0.2 | Apache-2.0 OR BSD-3-Clause | none | transitive | pass |
+| cryptography | 51.0.1 | 51.0.1 | Apache-2.0 OR BSD-3-Clause | none | transitive | pass |
 | defusedxml | 0.7.1 | 0.7.1 | PSFL | none | transitive | pass |
 | et-xmlfile | 2.0.0 | 2.0.0 | MIT | none | transitive | pass |
 | flatbuffers | 25.12.19 | 25.12.19 | Apache 2.0 | none | transitive | pass |
 | hatchling | 1.33.0 | 1.33.0 | MIT | none | build backend | pass |
-| idna | 3.20 | 3.20 | BSD-3-Clause | none | transitive | pass |
+| idna | 3.21 | 3.21 | BSD-3-Clause | none | transitive | pass |
 | iniconfig | 2.3.1 | 2.3.1 | MIT | none | transitive | pass |
-| lxml | 6.1.3 | 6.1.3 | BSD-3-Clause | none | transitive | pass |
+| lxml | 6.2.1 | 6.2.1 | BSD-3-Clause | none | transitive | pass |
 | magika | 1.0.3 | 1.0.3 | Apache-2.0 | none | transitive | pass |
-| mammoth | 1.13.0 | 1.13.0 | BSD-2-Clause | none | transitive | pass |
+| mammoth | 1.13.1 | 1.13.1 | BSD-2-Clause | none | transitive | pass |
 | markdownify | 1.2.4 | 1.2.4 | -- | none | transitive | pass |
-| markitdown | 0.1.9 | 0.1.9 | MIT | none | direct | pass |
+| markitdown | 0.1.10 | 0.1.10 | MIT | none | direct | pass |
 | nodeenv | 1.12.0 | 1.12.0 | BSD | none | transitive | pass |
 | numpy | 2.5.5 | 2.5.5 | BSD-3-Clause AND 0BSD AND MIT AND Zlib A | none | transitive | pass |
 | onnxruntime | 1.32.0 | 1.32.0 | MIT License | none | transitive | pass |
 | openpyxl | 3.1.5 | 3.1.5 | MIT | none | transitive | pass |
-| packaging | 26.3 | 26.3 | Apache-2.0 OR BSD-2-Clause | none | transitive | pass |
-| pandas | 3.1.1 | 3.1.1 | BSD-3-Clause | none | transitive | pass |
+| packaging | 26.4 | 26.4 | Apache-2.0 OR BSD-2-Clause | none | transitive | pass |
+| pandas | 3.1.2 | 3.1.2 | BSD-3-Clause | none | transitive | pass |
 | pdfminer-six | 20260107 | 20260107 | MIT | none | transitive | pass |
-| pdfplumber | 0.11.10 | 0.11.10 | -- | none | transitive | pass |
+| pdfplumber | 0.11.11 | 0.11.11 | -- | none | transitive | pass |
 | pillow | 13.0.0 | 13.0.0 | MIT-CMU | none | transitive | pass |
 | pluggy | 1.7.0 | 1.7.0 | MIT | none | transitive | pass |
 | protobuf | 7.36.2 | 7.36.2 | 3-Clause BSD License | none | transitive | pass |
 | pycparser | 3.12 | 3.12 | BSD-3-Clause | none | transitive | pass |
 | pygments | 2.21.0 | 2.21.0 | BSD-2-Clause | none | transitive | pass |
-| pypdf | 7.1.1 | 7.1.1 | BSD-3-Clause | none | optional extra acroform | pass |
+| pypdf | 7.2.0 | 7.2.0 | BSD-3-Clause | none | optional extra acroform | pass |
 | pypdfium2 | 5.15.2 | 5.15.2 | BSD-3-Clause, Apache-2.0, dependency lic | none | transitive | pass |
 | pyright | 1.1.414 | 1.1.414 | MIT | none | dev | pass |
 | pytest | 9.2.0 | 9.2.0 | MIT | none | dev | pass |
@@ -166,11 +169,11 @@ backend `hatchling.build`, no setup.py, no custom build hooks; sdist holds only
 | python-pptx | 1.0.2 | 1.0.2 | MIT | none | transitive | pass |
 | requests | 2.34.2 | 2.34.2 | Apache-2.0 | none | transitive | pass |
 | robotframework | 7.5.1 | 7.5.1 | Apache License 2.0 | none | direct | pass |
-| soupsieve | 4.1.3 | 4.1.3 | MIT | none | transitive | pass |
+| soupsieve | 4.1.4 | 4.1.4 | MIT | none | transitive | pass |
 | typing-extensions | 4.16.0 | 4.16.0 | PSF-2.0 | none | transitive | pass |
 | tzdata | 2026.6 | 2026.6 | Apache-2.0 | none | transitive | pass |
 | urllib3 | 2.8.0 | 2.8.0 | MIT | none | transitive | pass |
-| xlsxwriter | 3.3.3 | 3.3.3 | BSD-2-Clause | none | transitive | pass |
+| xlsxwriter | 3.3.5 | 3.3.5 | BSD-2-Clause | none | transitive | pass |
 
 Notes: pyright from PyPI is a wrapper that runs Node.js (nodeenv is in the
 lock) and may fetch the pyright npm package on first run; it is a dev tool
@@ -235,7 +238,13 @@ library has. Use DocTest beside it when a visual check is needed.
 - D3 PDF form fields: decided, optional AcroForm reader with pypdf in the
   `acroform` extra, not a hard dependency.
 - D4 Formats: decided, all formats in section 2 ship in v1 (PDF, DOCX, XLSX,
-  PPTX, HTML, CSV, text, images EXIF only).
+  PPTX, HTML, CSV, text, images EXIF only). Image text comes from MarkItDown
+  only when the `exiftool` program is found (PATH or `EXIFTOOL_PATH`); with
+  none, an image converts to an empty string (probed 2026-12-06). The library
+  does not install or test ExifTool, so images carry no atest fixture.
+- D6 MarkItDown 0.1.10 limits: decided, keep MarkItDown's default PDF and
+  archive budgets, expose the three PDF character limits in `Set Pdf Limits`,
+  and leave archive limits at their defaults (archives are outside section 2).
 - D5 PyPI: decided, publish later; metadata is kept public-ready. No publish
   without the owner.
 

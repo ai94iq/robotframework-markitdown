@@ -24,19 +24,19 @@ The package is not on PyPI yet. Install it from GitHub, as shown below.
 ## Requirements
 
 - Python 3.10 to 3.14.
-- Robot Framework 7.5.1 and MarkItDown 0.1.9. pip installs both.
+- Robot Framework 7.5.1 and MarkItDown 0.1.10. pip installs both.
 
 ## Install
 
 ```sh
-pip install git+https://github.com/ai94iq/robotframework-markitdown@v0.1.0
+pip install git+https://github.com/ai94iq/robotframework-markitdown@v0.2.0
 ```
 
 For AcroForm (fillable PDF) field values, install the `acroform` extra. It adds
 pypdf:
 
 ```sh
-pip install "robotframework-markitdown[acroform] @ git+https://github.com/ai94iq/robotframework-markitdown@v0.1.0"
+pip install "robotframework-markitdown[acroform] @ git+https://github.com/ai94iq/robotframework-markitdown@v0.2.0"
 ```
 
 Import the library in a suite:
@@ -84,6 +84,7 @@ Invoice Sheet Totals
 | Get Sheet Names | Returns the sheet names of an XLSX file in workbook order. |
 | Get Sheet As Table | Returns one XLSX sheet as rows keyed by header. |
 | Set Converter Options | Sets the size cap and whether data URIs are kept. |
+| Set Pdf Limits | Sets the PDF character limits that MarkItDown enforces. |
 
 Full keyword docs:
 [MarkItDownLibrary.html](https://github.com/ai94iq/robotframework-markitdown/blob/main/docs/MarkItDownLibrary.html)
@@ -96,6 +97,12 @@ Full keyword docs:
 - Each document is checked against a size cap before conversion. The default cap
   is 50 MB. `Set Converter Options` changes it.
 - Embedded data URIs are dropped from the output unless `keep_data_uris` is set.
+- A PDF over a character limit fails with a resource limit error. The defaults
+  are 100,000 characters a page, 2,000,000 in total and 10,000,000 in the output.
+  `Set Pdf Limits` changes them; a call with no arguments restores the defaults.
+- Images convert to text only when the `exiftool` program is installed and on
+  `PATH` (or named in `EXIFTOOL_PATH`). Without it an image converts to an empty
+  string. The library does not install ExifTool.
 - Unit tests block network calls while they convert files.
 
 ## Field lookup
@@ -109,6 +116,9 @@ this order:
 3. Only with `next_line=True`: a line that is the label alone. The value is the
    next non-empty line. If that line ends with the separator, or the label is
    the last line, the value is blank.
+
+When a label repeats, `occurrence` picks the nth match (from 1) in the same
+order of rules. An `occurrence` past the last match fails and names the count.
 
 A label that is not found fails the test and shows the closest lines. A label
 that is found with no value returns `""`.
