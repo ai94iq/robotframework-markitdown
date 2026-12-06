@@ -240,8 +240,10 @@ library has. Use DocTest beside it when a visual check is needed.
 - D4 Formats: decided, all formats in section 2 ship in v1 (PDF, DOCX, XLSX,
   PPTX, HTML, CSV, text, images EXIF only). Image text comes from MarkItDown
   only when the `exiftool` program is found (PATH or `EXIFTOOL_PATH`); with
-  none, an image converts to an empty string (probed 2026-12-06). The library
-  does not install or test ExifTool, so images carry no atest fixture.
+  none, an image converts to an empty string. With ExifTool 13.65 on
+  `EXIFTOOL_PATH` a JPEG with EXIF converts to `ImageSize` and `Artist` lines
+  (probed 2026-12-06). The library does not install ExifTool, so images carry
+  no atest fixture.
 - D6 MarkItDown 0.1.10 limits: decided, keep MarkItDown's default PDF and
   archive budgets, expose the three PDF character limits in `Set Pdf Limits`,
   and leave archive limits at their defaults (archives are outside section 2).
