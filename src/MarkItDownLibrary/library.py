@@ -6,6 +6,7 @@ from markitdown import MarkItDown, PdfLimits, StreamInfo
 from robot.api.deco import keyword  # pyright: ignore[reportUnknownVariableType]
 
 from MarkItDownLibrary.acroform import acroform_fields
+from MarkItDownLibrary.detect import SelectiveSniffer
 from MarkItDownLibrary.fields import field_value
 from MarkItDownLibrary.guard import check_size, checked_file
 from MarkItDownLibrary.tables import Table, blank_sheet_cells, header_and_body, parse_tables, sheet_sections, table_as_dicts
@@ -32,15 +33,19 @@ class MarkItDownLibrary:
         self._pdf_limits = PdfLimits()
         # Plugins are third-party code, so only the built-in converters run.
         self._engine = MarkItDown(enable_plugins=False)
+        # MarkItDown has no public switch to skip its content sniffing.
+        self._sniffer = SelectiveSniffer(getattr(self._engine, "_magika"))
+        setattr(self._engine, "_magika", self._sniffer)
 
     @keyword
     def convert_file_to_markdown(self, path: Path | str, encoding: str | None = None) -> str:
         """Converts the local file ``path`` to Markdown and returns it."""
         source = checked_file(path, self._max_bytes)
-        result = self._engine.convert_local(
-            source, stream_info=StreamInfo(charset=encoding), keep_data_uris=self._keep_data_uris,
-            pdf_limits=self._pdf_limits,
-        )
+        with self._sniffer.trusting(source.suffix):
+            result = self._engine.convert_local(
+                source, stream_info=StreamInfo(charset=encoding), keep_data_uris=self._keep_data_uris,
+                pdf_limits=self._pdf_limits,
+            )
         return result.markdown
 
     @keyword
@@ -48,9 +53,10 @@ class MarkItDownLibrary:
         """Converts ``data`` to Markdown, using ``extension`` (for example ``.pdf``) as the format hint."""
         check_size(len(data), self._max_bytes)
         hint = StreamInfo(extension="." + extension.lstrip("."), charset=encoding)
-        result = self._engine.convert_stream(
-            BytesIO(data), stream_info=hint, keep_data_uris=self._keep_data_uris, pdf_limits=self._pdf_limits
-        )
+        with self._sniffer.trusting(hint.extension or ""):
+            result = self._engine.convert_stream(
+                BytesIO(data), stream_info=hint, keep_data_uris=self._keep_data_uris, pdf_limits=self._pdf_limits
+            )
         return result.markdown
 
     @keyword
