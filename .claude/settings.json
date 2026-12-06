@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m pytest:*)",
+      "Bash(python -m pyright:*)",
+      "Bash(python -m robot:*)",
+      "Bash(python -m robot.libdoc:*)",
+      "Bash(python -m build:*)",
+      "Bash(.venv/Scripts/python.exe -m pytest:*)",
+      "Bash(.venv/Scripts/python.exe -m pyright:*)",
+      "Bash(.venv/Scripts/python.exe -m robot:*)",
+      "Bash(.venv/Scripts/python.exe -m robot.libdoc:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(git tag:*)",
+      "Bash(gh release:*)"
+    ]
+  }
+}
