@@ -116,3 +116,58 @@ def test_pdf_limit_must_be_positive(lib: MarkItDownLibrary, name: str) -> None:
     """A zero limit names the option."""
     with pytest.raises(ValueError, match=name):
         lib.set_pdf_limits(**{name: 0})
+
+
+def test_empty_extension_is_refused(lib: MarkItDownLibrary) -> None:
+    with pytest.raises(ValueError, match="extension"):
+        lib.convert_bytes_to_markdown(b"x", " . ")
+
+
+def test_extension_case_and_space_are_normalised(lib: MarkItDownLibrary) -> None:
+    assert "a" in lib.convert_bytes_to_markdown(b"a,b\n1,2\n", " .CSV ")
+
+
+def test_pdf_extension_on_html_is_explained(lib: MarkItDownLibrary, tmp_path: Path) -> None:
+    target = tmp_path / "report.pdf"
+    target.write_text("<html><body>error</body></html>")
+    with pytest.raises(ValueError, match="not a PDF"):
+        lib.convert_file_to_markdown(target)
+
+
+def test_sniffer_skips_for_pdf_only() -> None:
+    """The real engine consults the detector for a .csv but not for a .pdf."""
+    from MarkItDownLibrary.detect import SelectiveSniffer
+
+    lib = MarkItDownLibrary()
+    sniffer: SelectiveSniffer = lib._sniffer  # pyright: ignore[reportPrivateUsage]
+    calls: list[int] = []
+    real = sniffer._real  # pyright: ignore[reportPrivateUsage]
+
+    class Spy:
+        def identify_stream(self, stream: object) -> object:
+            calls.append(1)
+            return real.identify_stream(stream)
+
+    sniffer._real = Spy()  # pyright: ignore[reportPrivateUsage]
+    lib.convert_bytes_to_markdown(b"a,b\n1,2\n", ".csv")
+    assert calls, "csv must be sniffed"
+    calls.clear()
+    lib.convert_file_to_markdown(FIXTURES.parent.parent / "atest" / "fixtures" / "contract_text_blank.pdf")
+    assert not calls, "pdf must not be sniffed"
+
+
+def test_raising_cap_raises_pdf_input_limit(lib: MarkItDownLibrary) -> None:
+    """A cap above MarkItDown's own 128 MiB input limit lifts that limit too."""
+    lib.set_converter_options(max_bytes=500_000_000)
+    assert lib.effective_pdf_limits().max_input_bytes == 500_000_000
+
+
+def test_default_cap_keeps_pdf_input_limit(lib: MarkItDownLibrary) -> None:
+    """The default cap leaves MarkItDown's input limit alone."""
+    assert lib.effective_pdf_limits().max_input_bytes == 134_217_728
+
+
+def test_sheet_keywords_refuse_other_formats(lib: MarkItDownLibrary) -> None:
+    """Only spreadsheets have sheets; an HTML page with h2 headings does not."""
+    with pytest.raises(ValueError, match="not a spreadsheet"):
+        lib.get_sheet_names(FIXTURES / "page.html")

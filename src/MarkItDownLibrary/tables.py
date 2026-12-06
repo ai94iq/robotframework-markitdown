@@ -1,6 +1,7 @@
 """Pure parsers for Markdown pipe tables and the sheet sections MarkItDown writes for XLSX."""
 
 import re
+from functools import lru_cache
 
 Table = list[list[str]]
 
@@ -19,6 +20,8 @@ def split_row(line: str) -> list[str]:
     body = body.removeprefix("|")
     if body.endswith("|") and not body.endswith("\\|"):
         body = body[:-1]
+    if "\\|" not in body:
+        return [cell.strip() for cell in body.split("|")]
     cells: list[str] = []
     current: list[str] = []
     index = 0
@@ -52,8 +55,16 @@ def fit_width(cells: list[str], width: int) -> list[str]:
     return (cells + [""] * width)[:width]
 
 
+@lru_cache(maxsize=8)
 def parse_tables(markdown: str) -> list[Table]:
-    """Return every pipe table in ``markdown`` as rows of cells, header row first."""
+    """Return every pipe table in ``markdown`` as rows of cells, header row first.
+
+    The result is cached per document and shared, so callers must not change it.
+    """
+    return scan_tables(markdown)
+
+
+def scan_tables(markdown: str) -> list[Table]:
     lines = markdown.splitlines()
     tables: list[Table] = []
     index = 0
@@ -82,7 +93,18 @@ def header_and_body(table: Table) -> tuple[list[str], Table]:
 def table_as_dicts(table: Table) -> list[dict[str, str]]:
     """Return the body rows of ``table`` as dicts keyed by the header cells."""
     header, body = header_and_body(table)
-    return [dict(zip(header, row, strict=True)) for row in body]
+    names = unique_names(header)
+    return [dict(zip(names, row, strict=True)) for row in body]
+
+
+def unique_names(header: list[str]) -> list[str]:
+    """Repeated header names get _2, _3 and so on, so no column is lost."""
+    seen: dict[str, int] = {}
+    names: list[str] = []
+    for name in header:
+        seen[name] = seen.get(name, 0) + 1
+        names.append(name if seen[name] == 1 else f"{name}_{seen[name]}")
+    return names
 
 
 def sheet_sections(markdown: str) -> dict[str, str]:

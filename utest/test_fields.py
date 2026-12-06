@@ -96,3 +96,45 @@ def test_occurrence_below_one_fails(occurrence: int) -> None:
     """Occurrence counts from 1."""
     with pytest.raises(ValueError, match="occurrence must be 1 or more"):
         field_value(REPEATED, "Amount", occurrence=occurrence)
+
+
+FILLED_LAYOUT = "Total Amount:\n1200\nCustomer:\n"
+
+
+def test_separator_label_takes_next_line() -> None:
+    """With next_line, 'Label:' alone on a line takes the following value line."""
+    assert field_value(FILLED_LAYOUT, "Total Amount", next_line=True) == "1200"
+
+
+def test_separator_label_without_next_line() -> None:
+    """Without next_line, 'Label:' alone stays blank."""
+    assert field_value(FILLED_LAYOUT, "Total Amount") == ""
+
+
+def test_separator_label_then_label_is_blank() -> None:
+    """A following line that ends with the separator is another label, so the field is blank."""
+    assert field_value(FILLED_LAYOUT, "Customer", next_line=True) == ""
+    assert field_value("Total:\nDue:\n", "Total", next_line=True) == ""
+
+
+def test_escaped_pipe_in_table_value() -> None:
+    """A backslash-escaped pipe stays inside the value cell."""
+    assert field_value("| Note | a \\| b |", "Note") == "a | b"
+
+
+def test_empty_separator_refused() -> None:
+    """An empty separator would let a label match inside a longer one."""
+    with pytest.raises(ValueError, match="separator must not be empty"):
+        field_value("Total Amount: 250", "Total", separator="")
+
+
+def test_ignore_case_matches_label() -> None:
+    """ignore_case matches the label in any letter case, in a table and on a line."""
+    assert field_value("total amount: 250", "Total Amount", ignore_case=True) == "250"
+    assert field_value("| TOTAL | 7 |", "Total", ignore_case=True) == "7"
+
+
+def test_case_matters_by_default() -> None:
+    """Without ignore_case a different case is not found."""
+    with pytest.raises(AssertionError):
+        field_value("total amount: 250", "Total Amount")

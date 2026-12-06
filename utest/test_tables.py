@@ -1,5 +1,7 @@
 import pytest
 
+from MarkItDownLibrary.library import MarkItDownLibrary
+
 from MarkItDownLibrary.tables import (
     blank_sheet_cells,
     sheet_cell,
@@ -101,3 +103,11 @@ def test_sheet_nan_becomes_blank() -> None:
 )
 def test_sheet_whole_floats(raw: str, expected: str) -> None:
     assert sheet_cell(raw) == expected
+
+
+def test_repeat_parse_returns_independent_copies() -> None:
+    """The parse cache never hands out a list the caller can corrupt."""
+    markdown = "| A |\n| --- |\n| 1 |\n"
+    library = MarkItDownLibrary()
+    library.get_tables_from_markdown(markdown)[0][1][0] = "changed"
+    assert library.get_tables_from_markdown(markdown)[0][1][0] == "1"
