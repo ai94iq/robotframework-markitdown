@@ -9,18 +9,20 @@ Project site: <https://ai94iq.github.io/robotframework-markitdown/>
 ## Install
 
 Requires Python 3.10 to 3.14. pip installs Robot Framework 7.5.1 and
-MarkItDown 0.1.10. The package is not on PyPI yet; install it from GitHub:
+MarkItDown 0.1.10.
 
 ```sh
-pip install git+https://github.com/ai94iq/robotframework-markitdown@v0.2.1
+pip install robotframework-markitdown
 ```
 
 For AcroForm (fillable PDF) field values, add the `acroform` extra, which
 installs pypdf:
 
 ```sh
-pip install "robotframework-markitdown[acroform] @ git+https://github.com/ai94iq/robotframework-markitdown@v0.2.1"
+pip install "robotframework-markitdown[acroform]"
 ```
+
+Package page: <https://pypi.org/project/robotframework-markitdown/>
 
 ## Example
 
