@@ -1,7 +1,7 @@
 # robotframework-markitdown: plan
 
-Status: M0 to M5 done 2026-11-20; 0.2.0 on markitdown 0.1.10 prepared 2026-12-06,
-not yet published. Plan date: 2026-11-15.
+Status: M0 to M5 done 2026-11-20; 0.2.2 on markitdown 0.1.10 published to PyPI
+2026-12-06 with trusted publishing. Plan date: 2026-11-15.
 
 ## 1. Goal
 
@@ -247,8 +247,19 @@ library has. Use DocTest beside it when a visual check is needed.
 - D6 MarkItDown 0.1.10 limits: decided, keep MarkItDown's default PDF and
   archive budgets, expose the three PDF character limits in `Set Pdf Limits`,
   and leave archive limits at their defaults (archives are outside section 2).
-- D5 PyPI: decided, publish later; metadata is kept public-ready. No publish
-  without the owner.
+- D5 PyPI: decided, publish by GitHub release with a trusted publisher
+  (`publish.yml`, environment `pypi`); no stored token. No publish without the
+  owner.
+- D7 Content sniffing: decided, for `.pdf`, `.docx`, `.xlsx` and `.pptx` the
+  library trusts the extension and skips MarkItDown's Magika sniffing
+  (`detect.py`), which cut a small PDF from about 7 ms to about 2 ms. Other
+  extensions are still sniffed, so text charset detection is kept. The cost is
+  that a file with a wrong extension for those formats is not re-identified,
+  and the swap uses the private `MarkItDown._magika` attribute, so recheck it
+  on each MarkItDown upgrade.
+- D8 Python range: decided, 3.10 to 3.14. A 3.15 install fails because
+  `onnxruntime`, which Magika needs, ships no 3.15 wheels (checked 2026-12-06);
+  widen the range only when that changes and the tests pass.
 
 ## 11. Sources
 
