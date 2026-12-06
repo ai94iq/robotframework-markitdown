@@ -3,6 +3,13 @@
 All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.2.2 - 2026-12-06
+
+### Changed
+
+- The README installs from PyPI and is shorter. The PyPI page shows it.
+- `PLAN.md` records the sniffing shortcut and the Python 3.10 to 3.14 range.
+
 ## 0.2.1 - 2026-12-06
 
 ### Changed
